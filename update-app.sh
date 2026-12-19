@@ -71,8 +71,16 @@ else
     EXTRACTED_DIR=$(find "$TEMP_STAGING" -mindepth 1 -maxdepth 1 -type d | head -n 1)
 fi
 
-if [[ -z "$EXTRACTED_DIR" || ! -f "$EXTRACTED_DIR/antigravity" ]]; then
-    echo -e "${RED}Error: Invalid archive structure. Could not find 'antigravity' binary in archive.${NC}"
+# Detect main executable name (newer archives use 'antigravity-app', older ones used 'antigravity')
+APP_BINARY=""
+if [[ -n "$EXTRACTED_DIR" && -f "$EXTRACTED_DIR/antigravity-app" ]]; then
+    APP_BINARY="antigravity-app"
+elif [[ -n "$EXTRACTED_DIR" && -f "$EXTRACTED_DIR/antigravity" ]]; then
+    APP_BINARY="antigravity"
+fi
+
+if [[ -z "$APP_BINARY" ]]; then
+    echo -e "${RED}Error: Invalid archive structure. Could not find 'antigravity-app' or 'antigravity' binary in archive.${NC}"
     exit 1
 fi
 
@@ -184,8 +192,8 @@ fi
 
 # 6. Configure CLI Terminal Command (/usr/local/bin)
 echo -e "\n${BLUE}[5/6] Setting up CLI command in /usr/local/bin...${NC}"
-if [[ -f "$INSTALL_DIR/antigravity" ]]; then
-    sudo ln -sf "$INSTALL_DIR/antigravity" /usr/local/bin/antigravity-app
+if [[ -f "$INSTALL_DIR/$APP_BINARY" ]]; then
+    sudo ln -sf "$INSTALL_DIR/$APP_BINARY" /usr/local/bin/antigravity-app
     echo -e "${GREEN}✓ Created CLI command: 'antigravity-app' in /usr/local/bin${NC}"
 fi
 
@@ -207,7 +215,7 @@ else
 [Desktop Entry]
 Name=Antigravity
 Comment=Antigravity Agentic Desktop Application
-Exec=/opt/antigravity-app/antigravity %U
+Exec=/opt/antigravity-app/antigravity-app %U
 Terminal=false
 Type=Application
 Icon=/opt/antigravity-app/icon.png
@@ -217,6 +225,7 @@ StartupWMClass=antigravity
 MimeType=x-scheme-handler/antigravity;
 DESKTOP_EOF
 fi
+sed -i "s|^Exec=.*|Exec=$INSTALL_DIR/$APP_BINARY %U|" "$DESKTOP_ENTRY_FILE"
 
 chmod +x "$DESKTOP_ENTRY_FILE"
 # Clean up legacy symlink that caused duplicate launcher entries in GNOME/Ubuntu

@@ -34,7 +34,7 @@ It supports both applications:
 | **Install Script** | `./install-ide.sh` *(or `./install.sh`)* | `./install-app.sh` |
 | **Update Script** | `./update-ide.sh` *(or `./update.sh`)* | `./update-app.sh` |
 | **Target Directory** | `/opt/antigravity-ide` | `/opt/antigravity-app` |
-| **Main Executable** | `/opt/antigravity-ide/antigravity-ide` | `/opt/antigravity-app/antigravity` |
+| **Main Executable** | `/opt/antigravity-ide/antigravity-ide` | `/opt/antigravity-app/antigravity-app` |
 | **SUID Sandbox** | `/opt/antigravity-ide/chrome-sandbox` (`4755 root:root`) | `/opt/antigravity-app/chrome-sandbox` (`4755 root:root`) |
 | **CLI Commands** | `antigravity-ide` *(and `antigravity`)* | `antigravity-app` |
 | **Desktop Entry** | `~/.local/share/applications/antigravity-ide.desktop` | `~/.local/share/applications/antigravity-app.desktop` |
@@ -175,7 +175,7 @@ sudo chown root:root /opt/antigravity-app/chrome-sandbox
 sudo chmod 4755 /opt/antigravity-app/chrome-sandbox
 
 # 6. Create CLI symlink
-sudo ln -sf /opt/antigravity-app/antigravity /usr/local/bin/antigravity-app
+sudo ln -sf /opt/antigravity-app/antigravity-app /usr/local/bin/antigravity-app
 
 # 7. Install desktop launcher
 mkdir -p ~/.local/share/applications
